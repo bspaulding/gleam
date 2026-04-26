@@ -35,6 +35,11 @@ pub fn command(options: CompilePackage) -> Result<()> {
                 .javascript_prelude
                 .ok_or_else(|| Error::JavaScriptPreludeRequired)?,
         },
+        Target::Python => TargetCodegenConfiguration::Python {
+            prelude_location: options
+                .python_prelude
+                .ok_or(Error::PythonPreludeRequired)?,
+        },
     };
 
     tracing::info!("Compiling package");

@@ -68,6 +68,10 @@ pub enum Target {
     #[serde(alias = "js")]
     #[clap(alias = "js")]
     JavaScript,
+    #[strum(serialize = "py")]
+    #[serde(alias = "py")]
+    #[clap(alias = "py")]
+    Python,
 }
 
 impl Target {
@@ -75,6 +79,7 @@ impl Target {
         match self {
             Target::Erlang => "Erlang",
             Target::JavaScript => "JavaScript",
+            Target::Python => "Python",
         }
     }
 
@@ -96,6 +101,14 @@ impl Target {
     #[must_use]
     pub fn is_erlang(&self) -> bool {
         matches!(self, Self::Erlang)
+    }
+
+    /// Returns `true` if the target is [`Python`].
+    ///
+    /// [`Python`]: Target::Python
+    #[must_use]
+    pub fn is_python(&self) -> bool {
+        matches!(self, Self::Python)
     }
 }
 
@@ -180,6 +193,9 @@ pub enum TargetCodegenConfiguration {
     Erlang {
         app_file: Option<ErlangAppCodegenConfiguration>,
     },
+    Python {
+        prelude_location: Utf8PathBuf,
+    },
 }
 
 impl TargetCodegenConfiguration {
@@ -187,6 +203,7 @@ impl TargetCodegenConfiguration {
         match self {
             Self::JavaScript { .. } => Target::JavaScript,
             Self::Erlang { .. } => Target::Erlang,
+            Self::Python { .. } => Target::Python,
         }
     }
 }

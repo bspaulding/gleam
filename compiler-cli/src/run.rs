@@ -154,7 +154,38 @@ pub fn setup(
                 run_javascript_bun_command(paths, &main_function.package, &module, arguments)
             }
         },
+        Target::Python => match runtime {
+            Some(r) => Err(Error::InvalidRuntime {
+                target: Target::Python,
+                invalid_runtime: r,
+            }),
+            _ => run_python_command(paths, &main_function.package, &module, arguments),
+        },
     }
+}
+
+fn run_python_command(
+    paths: &ProjectPaths,
+    package: &str,
+    module: &str,
+    arguments: Vec<String>,
+) -> Result<Command, Error> {
+    let entry = paths
+        .build_directory_for_package(Mode::Dev, Target::Python, package)
+        .join(format!("{}.py", module.replace('/', "_")));
+    let mut args = vec!["-c".into()];
+    args.push(format!(
+        "import runpy; runpy.run_path({entry:?}, run_name='__main__')",
+        entry = entry.to_string()
+    ));
+    args.extend(arguments);
+    Ok(Command {
+        program: "python3".into(),
+        args,
+        env: vec![],
+        cwd: None,
+        stdio: Stdio::Inherit,
+    })
 }
 
 fn run_erlang_command(

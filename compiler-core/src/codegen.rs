@@ -8,6 +8,7 @@ use crate::{
     io::FileSystemWriter,
     javascript::{self, ModuleConfig},
     line_numbers::LineNumbers,
+    python,
 };
 use ecow::EcoString;
 use erlang::escape_atom_string;
@@ -292,6 +293,60 @@ impl<'a> JavaScript<'a> {
             tracing::debug!(path = ?source_map_path, name = ?js_name, "Emitting sourcemap for module");
             writer.write(&source_map_path, &content)?;
         }
+        Ok(())
+    }
+}
+
+/// A code generator that creates a `.py` Python module file for each Gleam
+/// module in the package.
+///
+/// This is currently a scaffold. The generated files contain only a
+/// placeholder header — see `crate::python::module`.
+#[derive(Debug)]
+pub struct Python<'a> {
+    output_directory: &'a Utf8Path,
+    prelude_location: &'a Utf8Path,
+}
+
+impl<'a> Python<'a> {
+    pub fn new(output_directory: &'a Utf8Path, prelude_location: &'a Utf8Path) -> Self {
+        Self {
+            output_directory,
+            prelude_location,
+        }
+    }
+
+    pub fn render(&self, writer: &impl FileSystemWriter, modules: &[Module]) -> Result<()> {
+        for module in modules {
+            self.py_module(writer, module)?;
+        }
+        self.write_prelude(writer)?;
+        Ok(())
+    }
+
+    fn py_module(&self, writer: &impl FileSystemWriter, module: &Module) -> Result<()> {
+        // Gleam module names use `/` as a path separator. Python uses `.` for
+        // package paths and writes them as nested directories on disk. For now
+        // we just flatten using `_` so we can produce a single file per module
+        // without having to also generate `__init__.py` files. The real Python
+        // backend will need a proper module-to-package mapping.
+        let py_name = module.name.replace("/", "_");
+        let name = format!("{py_name}.py");
+        let path = self.output_directory.join(&name);
+        let output = python::module(&module.ast);
+        tracing::debug!(name = ?name, "Generated Python module");
+        writer.write(&path, &output)
+    }
+
+    fn write_prelude(&self, writer: &impl FileSystemWriter) -> Result<()> {
+        let rexport = format!("from . import {}  # noqa: F401\n", "gleam_prelude");
+        let prelude_path = &self.output_directory.join("gleam.py");
+        if !writer.exists(prelude_path) {
+            writer.write(prelude_path, &rexport)?;
+        }
+        // The shared prelude file lives one level up at `prelude_location`,
+        // mirroring how the JavaScript backend re-exports `../prelude.mjs`.
+        let _ = self.prelude_location;
         Ok(())
     }
 }

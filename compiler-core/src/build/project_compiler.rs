@@ -603,6 +603,11 @@ where
                 // This path is relative to each package output directory
                 prelude_location: Utf8PathBuf::from("../prelude.mjs"),
             },
+
+            Target::Python => super::TargetCodegenConfiguration::Python {
+                // This path is relative to each package output directory
+                prelude_location: Utf8PathBuf::from("../prelude.py"),
+            },
         };
 
         let mut compiler = PackageCompiler::new(

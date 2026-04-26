@@ -17,7 +17,7 @@ use crate::{
         native_file_copier::NativeFileCopier,
         package_loader::{CodegenRequired, PackageLoader, StaleTracker},
     },
-    codegen::{Erlang, ErlangApp, JavaScript, TypeScriptDeclarations},
+    codegen::{Erlang, ErlangApp, JavaScript, Python, TypeScriptDeclarations},
     config::PackageConfig,
     dep_tree, error,
     io::{BeamCompiler, CommandExecutor, FileSystemReader, FileSystemWriter, Stdio},
@@ -368,7 +368,27 @@ where
             TargetCodegenConfiguration::Erlang { app_file } => {
                 self.perform_erlang_codegen(modules, app_file.as_ref())
             }
+            TargetCodegenConfiguration::Python { prelude_location } => {
+                self.perform_python_codegen(modules, prelude_location)
+            }
         }
+    }
+
+    fn perform_python_codegen(
+        &mut self,
+        modules: &[Module],
+        prelude_location: &Utf8Path,
+    ) -> Result<(), Error> {
+        let mut written = HashSet::new();
+        Python::new(&self.out, prelude_location).render(&self.io, modules)?;
+
+        if self.copy_native_files {
+            self.copy_project_native_files(&self.out, &mut written)?;
+        } else {
+            tracing::debug!("skipping_native_file_copying");
+        }
+
+        Ok(())
     }
 
     fn perform_erlang_codegen(

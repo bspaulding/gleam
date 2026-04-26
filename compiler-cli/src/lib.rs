@@ -520,6 +520,14 @@ pub struct CompilePackage {
     #[arg(verbatim_doc_comment, long = "javascript-prelude")]
     javascript_prelude: Option<Utf8PathBuf>,
 
+    /// The location of the Python prelude module, relative to the `out`
+    /// directory.
+    ///
+    /// Required when compiling to Python.
+    ///
+    #[arg(verbatim_doc_comment, long = "python-prelude")]
+    python_prelude: Option<Utf8PathBuf>,
+
     /// Skip Erlang to BEAM bytecode compilation
     #[arg(long = "no-beam")]
     skip_beam_compilation: bool,

@@ -357,6 +357,9 @@ file_names.iter().map(|x| x.as_str()).join(", "))]
     #[error("The --javascript-prelude flag must be given when compiling to JavaScript")]
     JavaScriptPreludeRequired,
 
+    #[error("The --python-prelude flag must be given when compiling to Python")]
+    PythonPreludeRequired,
+
     #[error("The modules {unfinished:?} contain todo expressions and so cannot be published")]
     CannotPublishTodo { unfinished: Vec<EcoString> },
 
@@ -2259,6 +2262,10 @@ satisfying {required_version} but you are using v{gleam_version}.",
                         "You can not set a runtime for Erlang. Did you mean to target JavaScript?"
                             .into(),
                     ),
+                    Target::Python => Some(
+                        "You can not set a runtime for Python. Did you mean to target JavaScript?"
+                            .into(),
+                    ),
                 };
 
                 vec![Diagnostic {
@@ -2277,6 +2284,13 @@ satisfying {required_version} but you are using v{gleam_version}.",
                 title: "JavaScript prelude required".into(),
                 text: "The --javascript-prelude flag must be given when compiling to JavaScript."
                     .into(),
+                level: Level::Error,
+                location: None,
+                hint: None,
+            }],
+            Error::PythonPreludeRequired => vec![Diagnostic {
+                title: "Python prelude required".into(),
+                text: "The --python-prelude flag must be given when compiling to Python.".into(),
                 level: Level::Error,
                 location: None,
                 hint: None,
@@ -4272,6 +4286,7 @@ and there is no implementation for the {} target.",
                 match current_target {
                     Target::Erlang => "Erlang",
                     Target::JavaScript => "JavaScript",
+                    Target::Python => "Python",
                 }
             );
             let hint = wrap("Did you mean to build for a different target?");
@@ -4300,6 +4315,7 @@ and there is no implementation for the {} target.",
             let target = match target {
                 Target::Erlang => "Erlang",
                 Target::JavaScript => "JavaScript",
+                Target::Python => "Python",
             };
             let text = wrap_format!(
                 "The `{name}` function is public but doesn't have an \

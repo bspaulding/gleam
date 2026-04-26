@@ -4,6 +4,14 @@
 
 ### Compiler
 
+- Added a scaffold for a new Python compile target. `--target python`,
+  `target = "python"` in `gleam.toml`, `@target(python)`, and
+  `@external(python, "module", "function")` are now recognised throughout the
+  compiler, formatter, and CLI. Code generation itself is a placeholder — each
+  module currently emits only a `# TODO` Python file and a stub prelude — so
+  this is groundwork for a real Python backend rather than a working target on
+  its own.
+
 ### Build tool
 
 - The `gleam dev` command now accepts the `--no-print-progress` flag. When this
